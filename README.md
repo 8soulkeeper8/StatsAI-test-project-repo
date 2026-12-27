@@ -1,75 +1,18 @@
-# React + TypeScript + Vite
+npm run server - port 3001 | backend <br>
+npm run dev - port 5173 | frontend <br><br>
+telegram.service.ts - изменить параметры localhost при тесте или указать действующий socks5, тк tg в РФ не работает. <br>тк это dev build - сделано так. <br>В будущем можно сделать "адекватно". Без этого запрос в тг со сводкой не отправится. Node.js не может подключиться.
+--------------------------------------
+Логика реализации в веб-версии в том, что её можно масштабировать для иных бизнес процессов, а параллельно - получать всю сводку необходимых данных, метрики и прочее. Если хардкодить это на питоне - реализация гораздо сложнее и затратнее.<br>
+Польза проста - все необходимые данные по заказам, рекламным компаниям, данные по выручке и продажам, общим расходам и т.д. Можно смотреть через веб-версию или получать сводку в tg.<br>
+Туда же можно включить и расходы на товары, НДС, расходы на комисии и иные виды расходов. <br>
+Сейчас реализовано через кнопку, для автоматической отправки мне необходим api для получения данных и автоматической отправки в определенное время или по срочным уведомлениям.
+--------------------------------------
+Все сигналы разделены на 3 вида - срочные, обычные и хорошие:
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+Формула рекламы - если выше 20% выручки - сигнал, что реклама кушает маржу. <br>Если реклама затрачивает выше 30% - срочный сигнал.<br><br>
+Формула недостатка товара - получает среднее количество проданного товара за день (считает по 1 неделе) и делит на остаток товара. Если товара осталось менее чем на 7 дней = сигнализирует о недостатке товара на складе.<br><br>
+Формула роста или падения заказов - если на текущей неделе заказов больше на 30%, чем на предыдущей - красный или зеленый сигнал о росте или падении продаж.
+--------------------------------------
+Изначально планировалось делать сводку при загрузке csv файла, но оставил эту функцию под API, в ручном режиме она неудобная.
+Также планировал подключить ИИ для анализа, но это будет слишком затратно для подобных функций, но фичи для реализации оставил внутри кода. Так же оставил там возможность под api реализацию.
+Изначально так же хотел реализовать все через "сигналы", но для них нужно подключать постоянные переодические запросы по API и после их выводить, а тк реализация ручная - в этом билде их нет.
