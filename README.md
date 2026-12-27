@@ -1,4 +1,4 @@
-npm i
+npm i<br>
 npm run server - port 3001 | backend <br>
 npm run dev - port 5173 | frontend <br><br>
 telegram.service.ts - изменить параметры localhost при тесте или указать действующий socks5, тк tg в РФ не работает. <br>тк это dev build - сделано так. <br>В будущем можно сделать "адекватно". Без этого запрос в тг со сводкой не отправится. Node.js не может подключиться.
